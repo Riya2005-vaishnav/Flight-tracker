@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyTrack — Live Flight Status</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- Notification Panel -->
+  <div id="notif-panel" class="notif-panel" role="region" aria-label="Flight notifications"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="fa-solid fa-plane-up"></i>
+        </div>
+        <div>
+          <span class="logo-name">SkyTrack</span>
+          <span class="logo-sub">Live Flight Intelligence</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="live-indicator">
+          <span class="live-pulse"></span>
+          <span class="live-text">LIVE</span>
+        </div>
+        <div class="clock" id="clock">--:--:--</div>
+        <button class="btn-add" onclick="openModal()">
+          <i class="fa-solid fa-plus"></i> Track Flight
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Summary Bar -->
+  <section class="summary-bar">
+    <div class="summary-inner">
+      <div class="stat-card">
+        <span class="stat-icon blue"><i class="fa-solid fa-radar"></i></span>
+        <div>
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="stat-label">Tracking</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon green"><i class="fa-solid fa-circle-check"></i></span>
+        <div>
+          <div class="stat-val" id="stat-ontime">0</div>
+          <div class="stat-label">On Time</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon amber"><i class="fa-solid fa-clock"></i></span>
+        <div>
+          <div class="stat-val" id="stat-delayed">0</div>
+          <div class="stat-label">Delayed</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon teal"><i class="fa-solid fa-door-open"></i></span>
+        <div>
+          <div class="stat-val" id="stat-boarding">0</div>
+          <div class="stat-label">Boarding</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon purple"><i class="fa-solid fa-plane-arrival"></i></span>
+        <div>
+          <div class="stat-val" id="stat-landed">0</div>
+          <div class="stat-label">Landed</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Dashboard -->
+  <main class="dashboard">
+    <div class="dashboard-header">
+      <h2 class="section-title">Active Flights</h2>
+      <div class="filter-tabs">
+        <button class="tab active" data-filter="all" onclick="setFilter('all', this)">All</button>
+        <button class="tab" data-filter="delayed" onclick="setFilter('delayed', this)">Delayed</button>
+        <button class="tab" data-filter="boarding" onclick="setFilter('boarding', this)">Boarding</button>
+        <button class="tab" data-filter="ontime" onclick="setFilter('ontime', this)">On Time</button>
+        <button class="tab" data-filter="landed" onclick="setFilter('landed', this)">Landed</button>
+      </div>
+    </div>
+    <div class="flights-grid" id="flights-grid"></div>
+  </main>
+
+  <!-- Add Flight Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Track a new flight">
+      <div class="modal-header">
+        <div>
+          <h3>Track a Flight</h3>
+          <p>Enter a flight number to begin tracking</p>
+        </div>
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <i class="fa-solid fa-magnifying-glass input-icon"></i>
+          <input type="text" id="flight-input" placeholder="e.g. AI302, 6E441, UK955"
+            maxlength="8" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')addFlight()" />
+        </div>
+        <div class="quick-add">
+          <span class="quick-label">Quick add:</span>
+          <button class="quick-btn" onclick="quickAdd('IX251')">IX251</button>
+          <button class="quick-btn" onclick="quickAdd('I5304')">I5304</button>
+          <button class="quick-btn" onclick="quickAdd('G8801')">G8801</button>
+        </div>
+        <button class="btn-primary" onclick="addFlight()">
+          <i class="fa-solid fa-satellite-dish"></i> Start Tracking
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flight Detail Modal -->
+  <div class="modal-overlay" id="detail-overlay" onclick="closeDetail(event)">
+    <div class="modal modal-lg" id="detail-modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div id="detail-title"></div>
+        <button class="modal-close" onclick="closeDetail()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
